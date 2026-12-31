@@ -16,7 +16,7 @@ docopt(
 )
 }
 \arguments{
-\item{doc}{\code{character} vector with command line specification}
+\item{doc}{\code{character} with command line specification. Multiple elements are the lines of the specification.}
 
 \item{args}{\code{character} vector of commandline arguments.
 If \code{args} is missing
@@ -48,6 +48,12 @@ description that you pass as \code{doc}.
 Such description can contain
 \code{--options}, \verb{<positional-argument>}, commands, which could be
 \verb{[optional]}, \code{(required)}, \code{(mutually | exclusive)} or \code{repeated...}
+}
+\details{
+\code{docopt} gives a warning if \code{doc} is not a valid docopt string. This will be an error in a future version.
+Use \code{\link[=check_docopt]{check_docopt()}} to find problems in a docopt string.
+A usage line can be continued on the next line, if that line starts with a bracket or \code{<}, if it is indented
+deeper than the name of the program, or if the usage line ends with a backslash.
 }
 \examples{
 doc <- "Usage: my_program.R [-hso FILE] [--quiet | --verbose] [INPUT ...]

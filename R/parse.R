@@ -100,9 +100,42 @@ parse_long <- function(tokens, optionlist){
   list(o)
 }
 
-parse_pattern <- function(src, optionlist){
+# parses the docopt string, and tells what is wrong with it
+parse_doc <- function(doc){
+  doc <- clean_doc(doc)
+  errors <- syntax_errors(doc)
+  if (nrow(find_usage(doc)) != 1){
+    stop(syntax_condition(errors, doc, "error"))
+  }
+
+  usage <- usage_lines(doc)
+  options <- parse_doc_options(doc, usage)
+  # the parser does not know positions: only used for errors that are not found by the checks
+  reported <- character()
+  pattern <- tryCatch(
+    parse_pattern(formal_usage(usage$text), options, error = function(...){
+      reported <<- c(reported, paste0(...))
+    }),
+    error = function(e){
+      if (nrow(errors) == 0){
+        errors <- problem(message = conditionMessage(e), severity = "error")
+      }
+      stop(syntax_condition(errors, doc, "error"))
+    }
+  )
+
+  if (nrow(errors) == 0 && length(reported)){
+    errors <- problem(message = unique(reported), severity = "error")
+  }
+  if (nrow(errors)){
+    warning(syntax_condition(errors, doc, "warning"))
+  }
+  list(pattern = pattern, options = options)
+}
+
+parse_pattern <- function(src, optionlist, error){
   src <- gsub("([\\(\\)\\|]|\\[|\\]|\\.\\.\\.)", " \\1 ", src)
-  tokens <- Tokens(src, cat)
+  tokens <- Tokens(src, error)
   result <- parse_expr(tokens, optionlist)
   if (tokens$current() != ""){
     stop("unexpected ending:'", tokens$join(" "), "'", call. = FALSE)
@@ -224,17 +257,15 @@ parse_args <- function(src, optionlist){
   opts
 }
 
+# the part before the first 2 consecutive spaces, which can also be on the next line
+option_part <- function(description){
+  sub("(?s)  .*", "", str_trim(description), perl = TRUE)
+}
+
 # parses the description of an option: "-o FILE --output=FILE  text [default: x]"
 parse_option <- function(description){
   description <- str_trim(description)
-  # split on first occurence of 2 consecutive spaces ("  ")
-  m <- str_match(description, "(.*?)  (.*)")
-  if (any(is.na(m))){
-    options <- description
-  } else {
-    options <- m[, 2]
-  }
-  options <- gsub(",|=", " ", options)
+  options <- gsub(",|=", " ", option_part(description))
 
   short <- NULL
   long <- NULL
@@ -259,11 +290,6 @@ parse_option <- function(description){
   Option(short, long, argcount, value)
 }
 
-# finds the descriptions of options: all lines that start with a dash
-parse_doc_options <- function(doc){
-  opts <- str_split(doc, "(?i)(\\n|Options:)\\s*-")[[1]]
-  opts <- tail(opts, -1)
-  OptionList(lapply(opts, function(s){
-    parse_option(paste0("-", s))
-  }))
+parse_doc_options <- function(doc, usage = usage_lines(doc)){
+  OptionList(lapply(option_descriptions(doc, usage)$text, parse_option))
 }

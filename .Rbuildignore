@@ -9,3 +9,4 @@ revdep
 README.md
 ^\.github$
 ^plan\.md$
+^example$

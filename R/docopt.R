@@ -15,7 +15,7 @@
 #' --quiet      print less text
 #' --verbose    print more text"
 #' docopt(doc, "-s --quiet")
-#' @param doc `character` vector with command line specification
+#' @param doc `character` with command line specification. Multiple elements are the lines of the specification.
 #' @param args `character` vector of commandline arguments.
 #' If `args` is missing
 #' `commandArgs(trailingOnly = TRUE)` will be used.
@@ -30,6 +30,11 @@
 #' Note that this is different from docopt standard!
 #' @param quoted_args `logical` if `TRUE` it will accept quoted arguments.
 #' Note that this is different from docopt standard!
+#' @details
+#' `docopt` gives a warning if `doc` is not a valid docopt string. This will be an error in a future version.
+#' Use [check_docopt()] to find problems in a docopt string.
+#' A usage line can be continued on the next line, if that line starts with a bracket or `<`, if it is indented
+#' deeper than the name of the program, or if the usage line ends with a backslash.
 #' @return named list with all parsed options, arguments and commands.
 #' @references <http://docopt.org>
 #' @export
@@ -53,9 +58,9 @@ docopt <- function(
     }
   }
 
-  usage <- printable_usage(doc, name)
-  pot_options <- parse_doc_options(doc)
-  pattern <- parse_pattern(formal_usage(usage), pot_options)
+  parsed <- parse_doc(doc)
+  pot_options <- parsed$options
+  pattern <- parsed$pattern
   fill_any_options(pattern, pot_options$options)
 
   args <- parse_args(args, pot_options)
@@ -87,15 +92,18 @@ docopt <- function(
       dict[kv$name()] <- list(value)
     }
     if (isTRUE(strip_names)){
-      nms <- gsub("(^<)|(^\\-\\-?)|(>$)", "", names(dict))
-      # kebab case to snake case
-      nms <- gsub("-", "_", nms)
-      dict[nms] <- dict
+      dict[strip_name(names(dict))] <- dict
     }
     return(dict)
   }
   help(doc)
   stop(unmatched_message(m, args, pot_options$options), call. = FALSE)
+}
+
+# name without dashes and angles, in snake case
+strip_name <- function(name){
+  name <- gsub("(^<)|(^\\-\\-?)|(>$)", "", name)
+  gsub("-", "_", name)
 }
 
 # [options] stands for the described options that are not mentioned in the usage
@@ -184,29 +192,12 @@ extras <- function(help, version = NULL, options, doc){
   }
 }
 
-# the usage lines, each starting with "usage: "
-printable_usage <- function(doc, name){
-  usage_split <- str_split(doc, "(?i)usage:\\s*")[[1]]
-  if (length(usage_split) < 2){
-    stop("'usage:' (case-insensitive) not found", call. = FALSE)
-  } else if (length(usage_split) > 2){
-    stop("More than one \"usage:\" (case-insensitive).", call. = FALSE)
-  }
-  usage <- str_split(usage_split[2], "\n\\s*")[[1]]
-  firstword <- str_extract(usage, "^\\S+")
-  progs <- which(firstword == firstword[1])
-  usage <- str_c("usage: ", usage[progs])
-  str_trim(usage)
-}
-
 # one pattern for all usage lines: the program name is replaced with "|"
-formal_usage <- function(printable_usage){
-  formal <- str_replace(printable_usage, "^usage:\\s*", "")
-  pu <- unlist(str_split(formal, "\\s+"))
+formal_usage <- function(usage){
+  pu <- unlist(str_split(usage, "\\s+"))
   prog <- pu[1]
   pu[pu == prog] <- "|"
-  formal <- str_c(tail(pu, -1), collapse = " ")
-  formal
+  paste(tail(pu, -1), collapse = " ")
 }
 
 quote_spaced <- function(x){

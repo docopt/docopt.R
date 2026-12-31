@@ -11,7 +11,7 @@ Description: Define a command-line interface by just giving it
 License: MIT + file LICENSE
 URL: https://github.com/docopt/docopt.R
 BugReports: https://github.com/docopt/docopt.R/issues
-Imports: methods
+Imports: methods, utils
 Suggests:
     testthat
 Encoding: UTF-8

@@ -5,5 +5,5 @@
 #'
 #' For more information see <http://docopt.org>
 #'
-#' @importFrom utils tail str
+#' @importFrom utils adist head str tail
 "_PACKAGE"
