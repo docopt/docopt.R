@@ -25,13 +25,8 @@ one of the usage lines is not accepted anymore by `[options]` in another line, a
 - a repeated option that is missing is always 0, also when it is described under `Options:`
 - `___` in a value is no longer changed into a space
 - usage lines are recognized with the full program name, so `my-prog` and `my-other` are different programs
-
-# docopt 0.7.3
-
 - fixed the error for arguments that do not match the usage, which was `'short' is not a valid field...`,
 thanks to @tanho63 (issue #49)
-- arguments that are correct are no longer reported as unknown when another argument is missing
-- fixed missing spaces in error messages
 - printing the result no longer ends with `NULL`
 
 # docopt 0.7.2
