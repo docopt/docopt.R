@@ -11,6 +11,7 @@
 #' [docopt()] does not mention these.
 #'
 #' @example example/check_docopt.R
+#' @family functions for writing a docopt string
 #' @param doc `character` with the docopt string, or its lines.
 #' @return `data.frame` with a row for each problem and the columns `line`, `column`, `severity`, `message` and `hint`,
 #' invisibly. It has no rows if there are no problems, which can be used in a test.

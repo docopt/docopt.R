@@ -36,3 +36,8 @@ Options:
 
 check_docopt(doc)
 }
+\seealso{
+Other functions for writing a docopt string:
+\code{\link[=suggest_docopt]{suggest_docopt()}}
+}
+\concept{functions for writing a docopt string}

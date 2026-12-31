@@ -2,6 +2,7 @@
 
 - added function `check_docopt()`, which tells what is wrong with a docopt string, at which position, and how it can be
 repaired
+- added function `suggest_docopt()`, which writes a first version of a docopt string from a function or a list of options
 - `docopt()` gives a warning if the docopt string is not valid, for example if a bracket is not closed. It used to
 continue with a wrong interpretation. **The warning will become an error in a future version**. The result is the same as before
 - better messages if the arguments do not match the usage: they name the unknown option or command, with a suggestion for
