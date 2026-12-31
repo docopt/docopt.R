@@ -3,5 +3,7 @@
 S3method(print,docopt)
 export(docopt)
 import(methods)
-importFrom(utils,str)
-importFrom(utils,tail)
+importFrom(utils,
+  str,
+  tail
+)

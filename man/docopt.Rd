@@ -18,9 +18,9 @@ docopt(
 \arguments{
 \item{doc}{\code{character} vector with command line specification}
 
-\item{args}{\code{character} vector of commandline arguments. 
-If \code{args} is missing 
-\code{commandArgs(trailingOnly=TRUE)} will be used.}
+\item{args}{\code{character} vector of commandline arguments.
+If \code{args} is missing
+\code{commandArgs(trailingOnly = TRUE)} will be used.}
 
 \item{name}{Currently not used}
 
@@ -29,14 +29,14 @@ If \code{args} is missing
 \item{version}{\code{character}. If supplied the option "-v" generates
 the given version number and stops.}
 
-\item{strict}{\code{logical} if \code{TRUE} docopt will conform to docopt.py 
-in and output (\code{strip_names=FALSE} and \code{quoted_args=FALSE})}
+\item{strict}{\code{logical} if \code{TRUE} docopt will conform to docopt.py
+in and output (\code{strip_names = FALSE} and \code{quoted_args = FALSE})}
 
-\item{strip_names}{if \code{TRUE} it will remove dashes and angles from the 
-resulting names and add these to the resulting list. 
+\item{strip_names}{\code{logical} if \code{TRUE} it will remove dashes and angles from the
+resulting names and add these to the resulting list.
 Note that this is different from docopt standard!}
 
-\item{quoted_args}{if \code{TRUE} it will accept quoted arguments. 
+\item{quoted_args}{\code{logical} if \code{TRUE} it will accept quoted arguments.
 Note that this is different from docopt standard!}
 }
 \value{
@@ -44,21 +44,21 @@ named list with all parsed options, arguments and commands.
 }
 \description{
 \code{docopt} creates your command-line interface based on its
-description that you pass as \code{doc}. 
+description that you pass as \code{doc}.
 Such description can contain
---options, <positional-argument>, commands, which could be
-[optional], (required), (mutually | exclusive) or repeated...
+\code{--options}, \verb{<positional-argument>}, commands, which could be
+\verb{[optional]}, \code{(required)}, \code{(mutually | exclusive)} or \code{repeated...}
 }
 \examples{
-"Usage: my_program.R [-hso FILE] [--quiet | --verbose] [INPUT ...]
+doc <- "Usage: my_program.R [-hso FILE] [--quiet | --verbose] [INPUT ...]
 
 -h --help    show this
 -s --sorted  sorted output
 -o FILE      specify output file [default: ./test.txt]
 --quiet      print less text
---verbose    print more text" -> doc
+--verbose    print more text"
 docopt(doc, "-s --quiet")
 }
 \references{
-\url{http://docopt.org},
+\url{http://docopt.org}
 }

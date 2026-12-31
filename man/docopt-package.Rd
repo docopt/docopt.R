@@ -9,7 +9,7 @@ docopt helps you to define an interface for your command-line app, and
 automatically generate a parser for it.
 }
 \details{
-For more information see http://docopt.org
+For more information see \url{http://docopt.org}
 }
 \seealso{
 Useful links:
@@ -21,5 +21,10 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Edwin de Jonge \email{edwindjonge@gmail.com} (\href{https://orcid.org/0000-0002-6580-4718}{ORCID})
+
+Authors:
+\itemize{
+  \item Edwin de Jonge \email{edwindjonge@gmail.com} (\href{https://orcid.org/0000-0002-6580-4718}{ORCID})
+}
 
 }
