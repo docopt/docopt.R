@@ -27,10 +27,7 @@ Tokens <- setRefClass(
   fields = list(
     tokens = "character",
     error = "function",
-    strict = "logical",
-    defining = function(){
-      !strict
-    }
+    strict = "logical"
   ),
   methods = list(
     initialize = function(tokens = character(), error = stop, as_is = FALSE, strict = FALSE){
@@ -59,11 +56,6 @@ Tokens <- setRefClass(
       } else {
         ""
       }
-    },
-    shift = function(){
-      h <- head(tokens, 1)
-      tokens <<- tail(tokens, -1)
-      if (length(h)) h else ""
     },
     move = function(){
       h <- head(tokens, 1)

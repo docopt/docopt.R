@@ -16,29 +16,33 @@
 #' --verbose    print more text"
 #' docopt(doc, "-s --quiet")
 #' @param doc `character` with command line specification. Multiple elements are the lines of the specification.
-#' @param args `character` vector of commandline arguments.
-#' If `args` is missing
-#' `commandArgs(trailingOnly = TRUE)` will be used.
+#' @param args `character` vector of command line arguments, or one string with all arguments.
+#' If `args` is missing `commandArgs(trailingOnly = TRUE)` will be used. In an interactive session there are no
+#' command line arguments, so supply `args` to try a docopt string: `docopt(doc, "--speed=10 file.txt")`.
 #' @param name Currently not used
-#' @param help `logical` should "-h" or "--help" generate a usage string?
-#' @param version `character`. If supplied the option "-v" generates
-#' the given version number and stops.
+#' @param help `logical` if `TRUE` the options `-h` and `--help` show the docopt string and stop the script.
+#' @param version `character`. If supplied, the option `--version` shows this text and stops the script.
 #' @param strict `logical` if `TRUE` docopt will conform to docopt.py
-#' in and output (`strip_names = FALSE` and `quoted_args = FALSE`)
+#' output (`strip_names = FALSE`)
 #' @param strip_names `logical` if `TRUE` it will remove dashes and angles from the
 #' resulting names and add these to the resulting list.
 #' Note that this is different from docopt standard!
-#' @param quoted_args `logical` if `TRUE` it will accept quoted arguments.
-#' Note that this is different from docopt standard!
+#' @param quoted_args Currently not used: quoted arguments are always accepted.
 #' @details
 #' `docopt` gives a warning if `doc` is not a valid docopt string. This will be an error in a future version.
 #' Use [check_docopt()] to find problems in a docopt string.
 #' A usage line can be continued on the next line, if that line starts with a bracket or `<`, if it is indented
 #' deeper than the name of the program, or if the usage line ends with a backslash.
 #'
+#' An option takes a value if its description has one: `--speed=<kn>` or `-o FILE`. Two things often go wrong:
+#'
+#' - There must be **two spaces** between an option and its description. With one space the description is read as value.
+#' - A default needs a space after the colon: `[default: 10]`.
+#'
 #' If the arguments do not match the usage, `docopt` shows the usage on stderr and stops with an error of class
 #' `docopt_usage_error`.
 #' @return named list with all parsed options, arguments and commands.
+#' @family functions for writing a docopt string
 #' @references <http://docopt.org>
 #' @export
 #' @import methods
@@ -125,16 +129,9 @@ fill_any_options <- function(pattern, options){
   }
 }
 
-# print help
+# Prints the help text. Not used by docopt itself, but scripts use docopt:::help(doc), see issue #16.
 help <- function(doc){
   cat(doc, "\n")
-}
-
-# print version
-version <- function(version = NULL){
-  if (!is.null(version)){
-    cat("Version: ", version, "\n")
-  }
 }
 
 # handles --help and --version
@@ -172,11 +169,6 @@ quote_spaced <- function(x){
     shQuote(x),
     x
   )
-}
-
-# fix wrong shell quoting
-fix_quoted_options <- function(x){
-  x <- gsub("'(--?[[:alpha:]]+=)", "\\1'", x)
 }
 
 #' @export

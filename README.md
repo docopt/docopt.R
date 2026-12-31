@@ -1,7 +1,6 @@
 [![version](https://www.r-pkg.org/badges/version/docopt)](https://cran.r-project.org/package=docopt)
 ![downloads](https://cranlogs.r-pkg.org/badges/docopt)
 [![R build status](https://github.com/docopt/docopt.R/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/docopt/docopt.R/actions/workflows/R-CMD-check.yaml)
-[![AppVeyor Build Status](https://ci.appveyor.com/api/projects/status/github/docopt/docopt.R?branch=master&svg=true)](https://ci.appveyor.com/project/docopt/docopt.R)
 [![status](https://tinyverse.netlify.com/badge/docopt)](https://CRAN.R-project.org/package=docopt)
 
 
@@ -16,8 +15,6 @@ R package `docopt` is an implementation of [docopt](http://docopt.org) in the R 
 See my presentation on the [useR! 2014](http://www.slideshare.net/EdwindeJonge1/docopt-user2014) for more details.
 
 For more information see [docopt.org](http://docopt.org)
-
-To try docopt in your browser visit [try.docopt.org](http://try.docopt.org/)
 
 
 ## Installation
@@ -35,23 +32,7 @@ The latest version of `docopt` can be installed from GitHub using
 [devtools](https://github.com/r-lib/devtools):
 
 ```R
-library(devtools)  # make sure to have devtools 1.4!
-install_github("docopt/docopt.R")
-```
-
-
-## Testing
-
-It is tested against the tests defined for the reference implementation.
-It passes most tests. It currently fails tests that 
-
-- count arguments: `my_prog.R -v -v` should return `list(v=2)`
-
-The tests can be run using `devtools::test()` and can be found in "tests" directory.
-
-```R
-library(devtools)
-devtools::test()
+devtools::install_github("docopt/docopt.R")
 ```
 
 
@@ -157,23 +138,91 @@ List of 23
  $ y         : chr "50"
 ```
 
-* In case if provided command-line parameters are inconsistent with the 
-  `"Usage: ..."` pattern the error message will be printed along with
-  usage pattern examples.
+  The names are available with and without dashes and angle brackets: `arguments$speed` is easier to type than 
+  `arguments[["--speed"]]`. Use `strict = TRUE` to get only the names of the docopt standard.
+
+* If the arguments do not match the usage, `docopt` shows the usage on stderr and tells what is wrong.
 
 ```
-$ Rscript path/to/naval_fate.R ship mine
-Error: 
- usage: naval_fate.R ship new <name>...
-  
- usage: naval_fate.R ship <name> move <x> <y> [--speed=<kn>]
-  
- usage: naval_fate.R ship shoot <x> <y>
-  
- usage: naval_fate.R mine (set|remove) <x> <y> [--moored | --drifting]
-  
- usage: naval_fate.R (-h | --help)
-  
- usage: naval_fate.R --version
+$ Rscript path/to/naval_fate.R shpi new Guardian
+Usage:
+  naval_fate.R ship new <name>...
+  naval_fate.R ship <name> move <x> <y> [--speed=<kn>]
+  naval_fate.R ship shoot <x> <y>
+  naval_fate.R mine (set|remove) <x> <y> [--moored | --drifting]
+  naval_fate.R (-h | --help)
+  naval_fate.R --version
+
+Use --help for more information.
+
+Error: Unknown command 'shpi'. Did you mean 'ship'?
 Execution halted
+```
+
+
+## Writing a docopt string
+
+`suggest_docopt` writes a first version for you, from a function or from a list of options:
+
+```R
+convert <- function(input, output = "out.csv", n_max = 100, type = c("csv", "json"), verbose = FALSE){
+  # ...
+}
+
+suggest_docopt(convert)
+#> Usage:
+#>   convert.R [options] <input>
+#>
+#> Options:
+#>   -h --help          Show this screen.
+#>   --output=<output>  TODO describe output [default: out.csv].
+#>   --n-max=<n_max>    TODO describe n_max [default: 100].
+#>   --type=<type>      TODO describe type: csv or json [default: csv].
+#>   --verbose          TODO describe verbose.
+```
+
+Paste the result into your script and replace each `TODO` with a description. Some things to remember:
+
+- Use **two spaces** between an option and its description, otherwise the description is read as a value.
+- An option takes a value if its description has one: `--speed=<kn>` or `-o FILE`.
+- Write a default as `[default: 10]`, with a space after the colon.
+- `[options]` stands for all options with a description that are not mentioned elsewhere in the usage.
+- A long usage line can be continued on the next line, if that line starts with a bracket or is indented deeper than the
+  name of the program.
+- All values are text: use for example `as.numeric()` for numbers.
+
+`check_docopt` tells what is wrong with a docopt string:
+
+```R
+doc <- "Usage:
+  naval_fate.R ship <name> [--speed=<kn>
+
+Options:
+  --speed=<kn>  Speed in knots [default:10]."
+
+check_docopt(doc)
+#> 1 error, 1 warning
+#>
+#> Error, line 2: '[' is not closed.
+#>   2 |   naval_fate.R ship <name> [--speed=<kn>
+#>                                  ^
+#> Add a ']' after '--speed=<kn>'.
+#>
+#> Warning, line 5: The default of '--speed' is ignored, because there is no space after 'default:'.
+#>   5 |   --speed=<kn>  Speed in knots [default:10].
+#>         ^
+#> Write '[default: x]'.
+```
+
+`docopt` gives a warning if a docopt string has errors. This will become an error in a future version.
+
+### Trying it without the command line
+
+An interactive R session has no command line arguments, so supply these to try your docopt string, here the one of
+Naval Fate:
+
+```R
+docopt(doc, "ship Guardian move 10 50 --speed=20")
+# or as a vector, which is useful for values with spaces
+docopt(doc, c("ship", "new", "Boaty McBoatface"))
 ```

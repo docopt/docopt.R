@@ -78,6 +78,7 @@ suggest_docopt(list(n_max = 100, verbose = FALSE), arguments = "input", name = "
 }
 \seealso{
 Other functions for writing a docopt string:
-\code{\link[=check_docopt]{check_docopt()}}
+\code{\link[=check_docopt]{check_docopt()}},
+\code{\link[=docopt]{docopt()}}
 }
 \concept{functions for writing a docopt string}

@@ -18,26 +18,24 @@ docopt(
 \arguments{
 \item{doc}{\code{character} with command line specification. Multiple elements are the lines of the specification.}
 
-\item{args}{\code{character} vector of commandline arguments.
-If \code{args} is missing
-\code{commandArgs(trailingOnly = TRUE)} will be used.}
+\item{args}{\code{character} vector of command line arguments, or one string with all arguments.
+If \code{args} is missing \code{commandArgs(trailingOnly = TRUE)} will be used. In an interactive session there are no
+command line arguments, so supply \code{args} to try a docopt string: \code{docopt(doc, "--speed=10 file.txt")}.}
 
 \item{name}{Currently not used}
 
-\item{help}{\code{logical} should "-h" or "--help" generate a usage string?}
+\item{help}{\code{logical} if \code{TRUE} the options \code{-h} and \code{--help} show the docopt string and stop the script.}
 
-\item{version}{\code{character}. If supplied the option "-v" generates
-the given version number and stops.}
+\item{version}{\code{character}. If supplied, the option \code{--version} shows this text and stops the script.}
 
 \item{strict}{\code{logical} if \code{TRUE} docopt will conform to docopt.py
-in and output (\code{strip_names = FALSE} and \code{quoted_args = FALSE})}
+output (\code{strip_names = FALSE})}
 
 \item{strip_names}{\code{logical} if \code{TRUE} it will remove dashes and angles from the
 resulting names and add these to the resulting list.
 Note that this is different from docopt standard!}
 
-\item{quoted_args}{\code{logical} if \code{TRUE} it will accept quoted arguments.
-Note that this is different from docopt standard!}
+\item{quoted_args}{Currently not used: quoted arguments are always accepted.}
 }
 \value{
 named list with all parsed options, arguments and commands.
@@ -55,6 +53,12 @@ Use \code{\link[=check_docopt]{check_docopt()}} to find problems in a docopt str
 A usage line can be continued on the next line, if that line starts with a bracket or \code{<}, if it is indented
 deeper than the name of the program, or if the usage line ends with a backslash.
 
+An option takes a value if its description has one: \verb{--speed=<kn>} or \verb{-o FILE}. Two things often go wrong:
+\itemize{
+\item There must be \strong{two spaces} between an option and its description. With one space the description is read as value.
+\item A default needs a space after the colon: \verb{[default: 10]}.
+}
+
 If the arguments do not match the usage, \code{docopt} shows the usage on stderr and stops with an error of class
 \code{docopt_usage_error}.
 }
@@ -71,3 +75,9 @@ docopt(doc, "-s --quiet")
 \references{
 \url{http://docopt.org}
 }
+\seealso{
+Other functions for writing a docopt string:
+\code{\link[=check_docopt]{check_docopt()}},
+\code{\link[=suggest_docopt]{suggest_docopt()}}
+}
+\concept{functions for writing a docopt string}

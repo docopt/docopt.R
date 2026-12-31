@@ -84,3 +84,39 @@ Options:
   opt = docopt(doc, c("--arg='tidyverse_style(scope= \"none\")'", "R/test.R"))
   expect_equal(opt$arg, "tidyverse_style(scope= \"none\")")
 })
+
+test_that("a multivalued option can have a default (#8)", {
+  doc <- "
+Usage:
+    install.r [-r repo]...
+
+Options:
+   -r=repo   Repo [default: my_url]
+"
+  expect_equal(docopt(doc, "")$r, "my_url")
+  expect_equal(docopt(doc, "-r repo1 -r repo2")$r, c("repo1", "repo2"))
+})
+
+test_that("options in only one of the usage lines work (#7)", {
+  doc <- "
+Usage:
+
+    build profile [--previous=<num>] [--time=<time>]
+    build redocument
+"
+  opt <- docopt(doc, "profile --time=3")
+  expect_true(opt$profile)
+  expect_false(opt$redocument)
+  expect_equal(opt$time, "3")
+  expect_true(docopt(doc, "redocument")$redocument)
+})
+
+test_that("usage can be in upper case (#11)", {
+  expect_equal(docopt("USAGE: foo ARG", "'c(1, 8)'")$ARG, "c(1, 8)")
+})
+
+test_that("only quoted text is not an option (#4)", {
+  doc <- "Usage: do.R <dirname> [<other>...]"
+  expect_equal(docopt(doc, "dir '--quoted test'")$other, "--quoted test")
+  expect_error(suppressMessages(docopt(doc, "dir --notquoted")), "Unknown option '--notquoted'")
+})
