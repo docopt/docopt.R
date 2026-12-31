@@ -1,9 +1,8 @@
 # agreement with the reference implementation, docopt.py
 
-# docopt prints the help text before it stops
+# without showing the usage
 quietly_docopt <- function(...){
-  capture.output(res <- docopt(...))
-  res
+  suppressMessages(docopt(...))
 }
 
 test_that("[options] can precede a command and a required option (#48)", {
@@ -42,7 +41,7 @@ test_that("[options] does not change the value of a missing option (#21)", {
 
 test_that("[options] does not break required combinations (#22)", {
   doc <- "Usage:\n  prog [options] [(--foo=X --bar=Y)]\n"
-  expect_error(quietly_docopt(doc, "--foo=bar", strict = TRUE), "--foo")
+  expect_error(quietly_docopt(doc, "--foo=bar", strict = TRUE), "Missing option: '--bar'")
 
   opt <- docopt(doc, "--foo=bar --bar=foo", strict = TRUE)
   expect_equal(opt[["--foo"]], "bar")
@@ -54,12 +53,13 @@ test_that("[options] contains the options that are not in the usage", {
   opt <- docopt(doc, "-b -a")
   expect_true(opt$all)
   expect_true(opt$both)
-  expect_error(quietly_docopt(doc, "-a -a"), "Unknown arguments: .--all.")
+  expect_error(quietly_docopt(doc, "-a -a"), "'--all' can not be repeated")
 })
 
 test_that("an option that is described twice is not counted", {
   doc <- "Usage: prog [options]\n\nOptions:\n  -a  one\n  -a  two\n"
-  expect_identical(docopt(doc, "")$a, FALSE)
+  expect_warning(opt <- docopt(doc, ""), "described twice")
+  expect_identical(opt$a, FALSE)
 })
 
 test_that("repeated commands are counted", {
@@ -67,7 +67,7 @@ test_that("repeated commands are counted", {
   expect_identical(docopt("Usage: prog go...", "go")$go, 1L)
   expect_identical(docopt("Usage: prog [go go]", "")$go, 0L)
   expect_identical(docopt("Usage: prog [go go]", "go go")$go, 2L)
-  expect_error(quietly_docopt("Usage: prog [go go]", "go go go"), "Unknown arguments: .go.")
+  expect_error(quietly_docopt("Usage: prog [go go]", "go go go"), "Unexpected argument 'go'")
 })
 
 test_that("a command that is not repeated is TRUE or FALSE", {
@@ -112,5 +112,5 @@ test_that("the full program name is compared", {
   opt <- docopt(doc, "rm", strict = TRUE)
   expect_setequal(names(opt), c("--quiet", "add", "<x>", "rm"))
   expect_true(opt$rm)
-  expect_error(quietly_docopt(doc, "Print less."), "do not match")
+  expect_error(quietly_docopt(doc, "Print less."), "Unknown command 'Print'")
 })

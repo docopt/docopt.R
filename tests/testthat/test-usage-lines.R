@@ -61,7 +61,8 @@ Options:
 "
   expect_silent(opt <- docopt(doc, "--par=3"))
   expect_equal(opt$par, "3")
-  out <- capture.output(try(docopt(doc, "x"), silent = TRUE))
+  local_mocked_bindings(exit_script = function(shown) stop("exit"))
+  out <- capture.output(try(docopt(doc, "--help"), silent = TRUE))
   expect_true("\033[1m" %in% out)
 })
 

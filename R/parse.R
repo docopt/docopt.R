@@ -9,7 +9,7 @@ parse_shorts <- function(tokens, optionlist){
       !is.null(o$short) && substring(o$short, 1, 3) == r
     }, optionlist$options)
     if (length(simular) > 1){
-      tokens$error(r, " is specified ambiguously ", length(simular), " times")
+      tokens$error("Option '", r, "' is described ", length(simular), " times.")
     }
 
     if (length(simular) < 1){
@@ -26,7 +26,7 @@ parse_shorts <- function(tokens, optionlist){
       if (simular$argcount != 0){
         if (left == ""){
           if (tokens$current() %in% c("", "--")){
-            tokens$error(o$short, " requires argument")
+            tokens$error("Option '", o$short, "' needs a value.")
           }
           value <- tokens$move()
         } else {
@@ -65,12 +65,16 @@ parse_long <- function(tokens, optionlist){
     (nchar(o$long) && check(o$long, raw))
   }, optionlist$options)
   if (length(simular) > 1){
-    simular <- Filter(function(o){
+    exact <- Filter(function(o){
       identical(o$long, raw)
     }, simular)
-    if (length(simular) != 1){
-      tokens$error(raw, " is specified ambiguously")
+    if (length(exact) > 1){
+      tokens$error("Option '", raw, "' is described ", length(exact), " times.")
+    } else if (length(exact) == 0){
+      names <- vapply(simular, function(o) o$long, "")
+      tokens$error("Option '", raw, "' is not complete: it can be ", quote_names(names, "or"), ".")
     }
+    simular <- exact
   }
   if (length(simular) < 1){
     argcount <- if (is.null(value)) 0 else 1
@@ -87,12 +91,12 @@ parse_long <- function(tokens, optionlist){
   if (o$argcount == 1){
     if (is.null(value)){
       if (tokens$current() == ""){
-        tokens$error(o$name(), " requires argument")
+        tokens$error("Option '", o$name(), "' needs a value.")
       }
       value <- tokens$move()
     }
   } else if (!is.null(value)){
-    tokens$error(o$name(), " must not have an argument")
+    tokens$error("Option '", o$name(), "' does not have a value.")
   }
   if (tokens$strict){
     o$value <- if (is.null(value) || identical(value, FALSE)) TRUE else value
@@ -230,13 +234,13 @@ parse_atom <- function(tokens, optionlist){
 }
 
 # parses the command line arguments into a list of options and arguments
-parse_args <- function(src, optionlist){
+parse_args <- function(src, optionlist, error = stop){
   QUOTED <- "^'(.*?)'$"
   cmdargs <- length(src) > 1 || any(str_detect(src, QUOTED))
   if (cmdargs){
     src <- sub(QUOTED, "\\1", src)
   }
-  tokens <- Tokens(src, as_is = cmdargs)
+  tokens <- Tokens(src, error, as_is = cmdargs, strict = TRUE)
 
   opts <- list()
   while ((token <- tokens$current()) != ""){

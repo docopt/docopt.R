@@ -33,7 +33,7 @@ Tokens <- setRefClass(
     }
   ),
   methods = list(
-    initialize = function(tokens = character(), error = stop, as_is = FALSE){
+    initialize = function(tokens = character(), error = stop, as_is = FALSE, strict = FALSE){
       if (as_is){
         .tokens <- tokens
       } else {
@@ -50,11 +50,7 @@ Tokens <- setRefClass(
       }
       tokens <<- .tokens
       # command line arguments are strict, the usage in a docopt string is not
-      if (missing(error)){
-        strict <<- TRUE
-      } else {
-        strict <<- FALSE
-      }
+      strict <<- strict
       error <<- error
     },
     current = function(){

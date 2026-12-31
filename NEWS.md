@@ -4,6 +4,12 @@
 repaired
 - `docopt()` gives a warning if the docopt string is not valid, for example if a bracket is not closed. It used to
 continue with a wrong interpretation. **The warning will become an error in a future version**. The result is the same as before
+- better messages if the arguments do not match the usage: they name the unknown option or command, with a suggestion for
+typing errors, or the argument that is missing, thanks to @karoliskoncevicius and @zkamvar (issues #16 and #24)
+- **after an error `docopt()` shows only the usage, on stderr**, and not the whole help text on stdout. `--help` still shows
+the help text on stdout
+- errors have the class `docopt_usage_error` or `docopt_syntax_error`, and the warning `docopt_syntax_warning`
+- `--version` ends with a newline
 - usage lines can be continued on the next line, thanks to @shabbybanks (issue #29)
 - the docopt string can contain ANSI codes for formatting, thanks to @madsheilskov (issue #47)
 - the description of an option can start on the line below the option. It was read as a value of the option

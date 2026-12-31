@@ -40,8 +40,19 @@ Options:
 "
 
 test_that("the help text is not cut off (#44)", {
+  local_mocked_bindings(exit_script = function(shown) stop("exit"))
   out <- capture.output(
-    expect_error(docopt(doc, ""), "Missing argument")
+    expect_error(docopt(doc, "--help"), "exit")
   )
   expect_match(out, "--drifting    Drifting mine", fixed = TRUE, all = FALSE)
+})
+
+test_that("a long usage is not cut off", {
+  lines <- sprintf("  prog command%d <x> [--a-long-option-number-%d]", 1:60, 1:60)
+  usage <- paste(c("Usage:", lines), collapse = "\n")
+  expect_message(
+    expect_error(docopt(usage, ""), "Missing command.", fixed = TRUE),
+    "command60 <x>",
+    fixed = TRUE
+  )
 })

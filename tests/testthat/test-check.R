@@ -140,3 +140,11 @@ test_that("strings that can not be parsed remain an error", {
   expect_error(docopt("Usage:", "a"), "no text after", class = "docopt_syntax_error")
   expect_error(docopt(NULL, "a"), "`doc` must be a character")
 })
+
+test_that("a warning with many errors is short", {
+  doc <- "Usage:\n  prog [a\n  prog [b\n  prog [c\n  prog [d"
+  expect_warning(docopt(doc, "a"), "There are 4 errors.*will be an error in a future version")
+  w <- tryCatch(docopt(doc, "a"), warning = identity)
+  expect_equal(nrow(w$problems), 4)
+  expect_false(grepl("line 5", conditionMessage(w)))
+})

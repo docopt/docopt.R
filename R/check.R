@@ -66,7 +66,12 @@ format_problems <- function(problems, doc, prefix){
 # condition with a class, so scripts and tests can recognize it
 syntax_condition <- function(errors, doc, type = c("warning", "error")){
   type <- match.arg(type)
-  text <- format_problems(errors, doc, "Invalid docopt string")
+  # R shortens long messages
+  shown <- head(errors, 3)
+  text <- format_problems(shown, doc, "Invalid docopt string")
+  if (nrow(errors) > nrow(shown)){
+    text <- c(text, sprintf("There are %d errors, use `check_docopt()` to see all.", nrow(errors)))
+  }
   if (type == "warning"){
     text <- c(text, "This will be an error in a future version of docopt.")
   }
@@ -479,13 +484,6 @@ check_usage_ignored <- function(doc){
   do.call(rbind, found)
 }
 
-# a small number of typing errors, compared with the length
-is_similar <- function(x, y){
-  distance <- diag(as.matrix(adist(x, y, counts = FALSE)))
-  # swapped letters count as two
-  distance > 0 & distance <= pmin(2, nchar(x) %/% 2)
-}
-
 # -p PATHS: without a description these are an option and an argument
 check_separate_values <- function(used, tokens){
   used <- used[!duplicated(used$name), , drop = FALSE]
@@ -509,10 +507,7 @@ is_argument <- function(text){
 check_typos <- function(used, options){
   used <- used[!duplicated(used$name) & is.na(used$described) & startsWith(used$name, "--"), , drop = FALSE]
   candidates <- setdiff(options$long, c(NA, used$name))
-  similar <- vapply(used$name, function(name){
-    close <- candidates[is_similar(rep_len(name, length(candidates)), candidates)]
-    c(close, NA)[1]
-  }, "")
+  similar <- vapply(used$name, similar_option, "", candidates = candidates)
   found <- !is.na(similar)
   problem(
     used$line[found],

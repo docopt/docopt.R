@@ -54,6 +54,9 @@ Such description can contain
 Use \code{\link[=check_docopt]{check_docopt()}} to find problems in a docopt string.
 A usage line can be continued on the next line, if that line starts with a bracket or \code{<}, if it is indented
 deeper than the name of the program, or if the usage line ends with a backslash.
+
+If the arguments do not match the usage, \code{docopt} shows the usage on stderr and stops with an error of class
+\code{docopt_usage_error}.
 }
 \examples{
 doc <- "Usage: my_program.R [-hso FILE] [--quiet | --verbose] [INPUT ...]

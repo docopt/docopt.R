@@ -35,6 +35,9 @@
 #' Use [check_docopt()] to find problems in a docopt string.
 #' A usage line can be continued on the next line, if that line starts with a bracket or `<`, if it is indented
 #' deeper than the name of the program, or if the usage line ends with a backslash.
+#'
+#' If the arguments do not match the usage, `docopt` shows the usage on stderr and stops with an error of class
+#' `docopt_usage_error`.
 #' @return named list with all parsed options, arguments and commands.
 #' @references <http://docopt.org>
 #' @export
@@ -63,7 +66,9 @@ docopt <- function(
   pattern <- parsed$pattern
   fill_any_options(pattern, pot_options$options)
 
-  args <- parse_args(args, pot_options)
+  args <- parse_args(args, pot_options, error = function(...){
+    usage_error(paste0(...), doc, help)
+  })
   extras(help, version, args, doc)
   m <- pattern$fix()$match(args)
   if (m$matched && length(m$left) == 0){
@@ -96,8 +101,7 @@ docopt <- function(
     }
     return(dict)
   }
-  help(doc)
-  stop(unmatched_message(m, args, pot_options$options), call. = FALSE)
+  usage_error(unmatched_message(pattern, args, pot_options$options, help), doc, help)
 }
 
 # name without dashes and angles, in snake case
@@ -108,7 +112,6 @@ strip_name <- function(name){
 
 # [options] stands for the described options that are not mentioned in the usage
 fill_any_options <- function(pattern, options){
-  is_option <- function(x) inherits(x, "Option")
   used <- lapply(Filter(is_option, pattern$flat()), function(o) o$name())
   unused <- Filter(function(o) !(o$name() %in% used), options)
   # an option that is described twice is not a repeated option
@@ -120,37 +123,6 @@ fill_any_options <- function(pattern, options){
       p$children <- unused
     }
   }
-}
-
-# describes why the arguments do not match the usage
-unmatched_message <- function(m, args, known_options){
-  if (length(args) == 0){
-    return("Missing argument(s)")
-  }
-
-  if (m$matched){
-    # everything in the usage is found, so these are too many
-    return(paste0("Unknown arguments: ", quote_args(m$left)))
-  }
-
-  known <- lapply(known_options, function(o) o$name())
-  unknown <- Filter(function(a){
-    inherits(a, "Option") && !(a$name() %in% known)
-  }, args)
-
-  if (length(unknown)){
-    return(paste0("Unknown arguments: ", quote_args(unknown)))
-  }
-  # one of the arguments is wrong or missing, but it is not known which one
-  paste0("Arguments do not match the usage: ", quote_args(args))
-}
-
-# options have a name, positional arguments only have a value
-quote_args <- function(args){
-  labels <- vapply(args, function(a){
-    as.character(if (inherits(a, "Option")) a$name() else a$value)
-  }, "")
-  paste(sQuote(labels), collapse = ", ")
 }
 
 # print help
@@ -167,29 +139,23 @@ version <- function(version = NULL){
 
 # handles --help and --version
 extras <- function(help, version = NULL, options, doc){
-  opts <- list()
-  for (opt in options){
-    if (!is.null(opt$value)){
-      opts[opt$name()] <- TRUE
-    }
+  given <- lapply(options, function(o) if (!is.null(o$value)) o$name())
+  if (help && any(c("-h", "--help") %in% given)){
+    cat(str_replace_all(doc, "^\\s*|\\s*$", ""), "\n")
+    exit_script("the help text")
   }
-  if (help && any(names(opts) %in% c("-h", "--help"))){
-    help <- str_replace_all(doc, "^\\s*|\\s*$", "")
-    cat(help, "\n")
-    if (interactive()){
-      stop(call. = FALSE)
-    } else {
-      quit(save = "no")
-    }
+  if (!is.null(version) && "--version" %in% given){
+    cat(version, "\n", sep = "")
+    exit_script("the version")
   }
-  if (!is.null(version) && any(names(opts) %in% "--version")){
-    cat(version)
-    if (interactive()){
-      stop(call. = FALSE)
-    } else {
-      quit(save = "no")
-    }
+}
+
+# ends the script without an error, but does not close an interactive session
+exit_script <- function(shown){
+  if (interactive()){
+    stop("docopt stops here, because it has shown ", shown, call. = FALSE)
   }
+  quit(save = "no")
 }
 
 # one pattern for all usage lines: the program name is replaced with "|"
