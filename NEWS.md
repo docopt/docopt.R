@@ -1,3 +1,13 @@
+# docopt 0.8.0
+
+- `[options]` no longer includes options that are mentioned elsewhere in the usage. It can now precede commands
+and required options, thanks to @mmuurr (issues #48, #22 and #21). An option that is mentioned in only
+one of the usage lines is not accepted anymore by `[options]` in another line, as in docopt.py
+- repeated commands are counted: `prog go...` with `go go` gives 2 instead of `TRUE`
+- a repeated option that is missing is always 0, also when it is described under `Options:`
+- `___` in a value is no longer changed into a space
+- usage lines are recognized with the full program name, so `my-prog` and `my-other` are different programs
+
 # docopt 0.7.3
 
 - fixed the error for arguments that do not match the usage, which was `'short' is not a valid field...`,

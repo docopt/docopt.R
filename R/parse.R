@@ -94,7 +94,9 @@ parse_long <- function(tokens, optionlist){
   } else if (!is.null(value)){
     tokens$error(o$name(), " must not have an argument")
   }
-  o$value <- if (is.null(value) || identical(value, FALSE)) TRUE else value
+  if (tokens$strict){
+    o$value <- if (is.null(value) || identical(value, FALSE)) TRUE else value
+  }
   list(o)
 }
 

@@ -183,8 +183,17 @@ Command <- setRefClass(
         return(matched(FALSE, left, collected))
       }
       left <- left[-firstarg]
-      collected <- c(collected, Command(name(), TRUE))
-      matched(TRUE, left, collected)
+      if (!is.integer(value)){
+        return(matched(TRUE, left, c(collected, Command(name(), TRUE))))
+      }
+      # a repeated command is counted
+      same_name <- vapply(collected, function(a){
+        inherits(a, "Command") && identical(a$name(), name())
+      }, NA)
+      counted <- lapply(collected[same_name], function(a) a$value)
+      # a new object, because an alternative may also use the previous one
+      command <- Command(name(), sum(1L, unlist(counted)))
+      matched(TRUE, left, c(collected[!same_name], command))
     }
   )
 )

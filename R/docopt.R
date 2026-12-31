@@ -56,12 +56,7 @@ docopt <- function(
   usage <- printable_usage(doc, name)
   pot_options <- parse_doc_options(doc)
   pattern <- parse_pattern(formal_usage(usage), pot_options)
-  for (anyopt in pattern$flat("AnyOptions")){
-    # TODO remove options that are present in pattern
-    if (inherits(anyopt, "AnyOptions")){
-      anyopt$children <- pot_options$options
-    }
-  }
+  fill_any_options(pattern, pot_options$options)
 
   args <- parse_args(args, pot_options)
   extras(help, version, args, doc)
@@ -79,10 +74,15 @@ docopt <- function(
     arguments <- arguments[
       vapply(arguments, class, "") %in% c("Argument", "Command")
     ]
+    # a missing option that is counted is 0, also when its description says FALSE
+    counted <- Filter(function(x){
+      inherits(x, "Option") && is.integer(x$value)
+    }, pattern$flat())
+
     dict <- list()
     class(dict) <- c("docopt", "list")
 
-    for (kv in c(pot_options$options, options, pot_arguments, arguments)){
+    for (kv in c(pot_options$options, counted, options, pot_arguments, arguments)){
       value <- kv$value
       dict[kv$name()] <- list(value)
     }
@@ -96,6 +96,22 @@ docopt <- function(
   }
   help(doc)
   stop(unmatched_message(m, args, pot_options$options), call. = FALSE)
+}
+
+# [options] stands for the described options that are not mentioned in the usage
+fill_any_options <- function(pattern, options){
+  is_option <- function(x) inherits(x, "Option")
+  used <- lapply(Filter(is_option, pattern$flat()), function(o) o$name())
+  unused <- Filter(function(o) !(o$name() %in% used), options)
+  # an option that is described twice is not a repeated option
+  unused <- unused[!duplicated(vapply(unused, as.character, ""))]
+
+  # flat also returns the leaves that are not of the requested type
+  for (p in pattern$flat("AnyOptions")){
+    if (inherits(p, "AnyOptions")){
+      p$children <- unused
+    }
+  }
 }
 
 # describes why the arguments do not match the usage
@@ -177,7 +193,7 @@ printable_usage <- function(doc, name){
     stop("More than one \"usage:\" (case-insensitive).", call. = FALSE)
   }
   usage <- str_split(usage_split[2], "\n\\s*")[[1]]
-  firstword <- str_extract(usage, "^\\w+")
+  firstword <- str_extract(usage, "^\\S+")
   progs <- which(firstword == firstword[1])
   usage <- str_c("usage: ", usage[progs])
   str_trim(usage)

@@ -1,12 +1,15 @@
 QUOTED <- "'(.*?)'"
 DQUOTED <- "\"(.*?)\""
 
+# a control character, because it does not occur in a value
+WS_PLACEHOLDER <- "\001"
+
 # replaces spaces with a placeholder, or the other way around
 store_ws <- function(x, invert = FALSE){
   if (invert){
-    gsub("___", " ", x, fixed = TRUE)
+    gsub(WS_PLACEHOLDER, " ", x, fixed = TRUE)
   } else {
-    gsub(" ", "___", x, fixed = TRUE)
+    gsub(" ", WS_PLACEHOLDER, x, fixed = TRUE)
   }
 }
 

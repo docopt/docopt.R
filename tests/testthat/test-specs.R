@@ -1349,7 +1349,6 @@ context('doc45')
 doc <- 
 'usage: prog [--ver --ver]'
     test_that('parsing "--ver --ver" works',{
-      skip("not implemented")
 		#$ prog --ver --ver
 		#{"--ver": 2}
       res <- docopt(doc, '--ver --ver', strict=TRUE)
@@ -1391,7 +1390,6 @@ doc <-
     test_that('parsing "go" works',{
 		#$ prog go
 		#{"go": 1}
-      skip("not implemented")
       res <- docopt(doc, 'go', strict=TRUE) 
       expect_equivalent(length(res), 1)
       expect_equivalent(res["go"], list(go = 1))
@@ -1400,7 +1398,6 @@ doc <-
     test_that('parsing "go go" works',{
 		#$ prog go go
 		#{"go": 2}
-      skip("not implemented")
       res <- docopt(doc, 'go go', strict=TRUE)
       expect_equivalent(length(res), 1)
       expect_equivalent(res["go"], list(go = 2))
@@ -1423,16 +1420,20 @@ doc <-
     test_that('parsing "go go go go go" works',{
 		#$ prog go go go go go
 		#{"go": 5}
-      skip("not implemented")
       res <- docopt(doc, 'go go go go go', strict=TRUE)
       expect_equivalent(length(res), 1)
       expect_equivalent(res["go"], list(go = 5))
     })
 
+doc <- 
+'usage: prog [options] [-a]
+
+options: -a
+         -b'
+
     test_that('parsing "-a" works',{
 		#$ prog -a
 		#{"-a": true, "-b": false}
-      skip("not implemented")
       res <- docopt(doc, '-a', strict=TRUE)
       expect_equivalent(length(res), 2)
       expect_equivalent(res[c("-a", "-b")], list("-a" = TRUE, "-b" = FALSE))
@@ -1784,7 +1785,6 @@ doc <-
 
   
     test_that('parsing "go left --speed=5  go right --speed=9" works',{
-      skip("not implemented")
       
 		#$ prog  go left --speed=5  go right --speed=9
 		#{"go": 2, "<direction>": ["left", "right"], "--speed": ["5", "9"]}
@@ -1800,8 +1800,6 @@ doc <-
 'usage: prog [options] -a
 
 options: -a'
-
-    skip("not implemented")
 
     test_that('parsing "-a" works',{
 		#$ prog -a
