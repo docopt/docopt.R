@@ -6,3 +6,5 @@ README.md
 ^\.github$
 ^plan\.md$
 ^example$
+^doc$
+^Meta$

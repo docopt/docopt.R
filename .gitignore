@@ -3,3 +3,6 @@
 .RData
 README.html
 .httr-oauth
+inst/doc
+/doc/
+/Meta/

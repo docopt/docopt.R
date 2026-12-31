@@ -1,0 +1,140 @@
+---
+title: "Introduction to docopt"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to docopt}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+An R script that is started from the command line often needs arguments: the name of a file, or an option such as `--verbose`. With `docopt` you write the help text of your script, and that text is also the definition of its arguments. There is no separate code for parsing them, so the help text is always up to date.
+
+## A first script
+
+Suppose `head.R` shows the first rows of a csv file. The script starts with its help text:
+
+```{r}
+doc <- "Show the first rows of a csv file.
+
+Usage:
+  head.R [options] <file>
+
+Options:
+  -h --help    Show this screen.
+  -n <rows>    Number of rows [default: 6].
+  --sep=<sep>  Separator between the columns [default: ,].
+  --verbose    Show what is done."
+```
+
+`docopt()` compares the arguments of the command line with this text and returns a list:
+
+```{r, eval = FALSE}
+library(docopt)
+opt <- docopt(doc)
+
+if (opt$verbose){
+  message("Reading ", opt$file)
+}
+d <- read.csv(opt$file, sep = opt$sep)
+head(d, as.numeric(opt$n))
+```
+
+The script can now be used on the command line:
+
+```
+Rscript head.R --help
+Rscript head.R -n 10 --verbose cars.csv
+```
+
+## Trying it in R
+
+An interactive session has no command line arguments. Supply them as the second argument of `docopt()` to try your text:
+
+```{r}
+library(docopt)
+opt <- docopt(doc, "-n 10 --verbose cars.csv")
+opt$file
+opt$n
+opt$sep
+opt$verbose
+```
+
+Note that all values are text: use for example `as.numeric()` for a number. An option that has no value is `TRUE` or `FALSE`.
+
+If the arguments do not match the usage, the script shows the usage, tells what is wrong and stops:
+
+```{r, error = TRUE}
+docopt(doc, "--vebrose cars.csv")
+docopt(doc, "")
+```
+
+## Writing the text
+
+The lines below `Usage:` describe how the script can be called, with one line for each way to call it. Each line starts with the name of the script.
+
+| Element | Meaning |
+|---|---|
+| `<file>` or `FILE` | argument: any value |
+| `add` | command: this exact word |
+| `--verbose`, `-v` | option |
+| `--sep=<sep>`, `-n <rows>` | option with a value |
+| `[ ]` | optional |
+| `( )` | required, for grouping |
+| `a | b` | one of these |
+| `<file>...` | one or more |
+| `[options]` | all options below `Options:` that are not mentioned elsewhere in the usage |
+
+Below `Options:` each line describes one option. There are three rules:
+
+- Use **two spaces** between the option and its description.
+- An option takes a value if its description has one, as in `--sep=<sep>`.
+- A default is written as `[default: 6]`, with a space after the colon.
+
+A larger example has commands, a choice and a repeated argument:
+
+```{r}
+fleet <- "Usage:
+  fleet.R add <name>...
+  fleet.R move <name> (north | south) [--speed=<kn>]
+
+Options:
+  --speed=<kn>  Speed in knots [default: 10]."
+
+docopt(fleet, "add Titanic Mayflower")$name
+
+opt <- docopt(fleet, "move Titanic south")
+opt$south
+opt$speed
+```
+
+## Getting help from docopt
+
+You do not have to start with an empty page. `suggest_docopt()` writes a first version from a function, or from a list of options:
+
+```{r}
+convert <- function(input, output = "out.csv", n_max = 100, verbose = FALSE){
+  # ...
+}
+
+suggest_docopt(convert)
+```
+
+Replace each `TODO` with a description, and paste the text into your script.
+
+If the text does not do what you expect, `check_docopt()` tells what is wrong with it:
+
+```{r}
+check_docopt("Usage:
+  head.R [options] [<file>
+
+Options:
+  --verbose Show what is done.")
+```
+
+## More information
+
+The help page of `docopt()` describes its arguments, for example how to show a version with `--version`. The complete description of the language is on [docopt.org](http://docopt.org).

@@ -9,6 +9,7 @@ continue with a wrong interpretation. **The warning will become an error in a fu
 typing errors, or the argument that is missing, thanks to @karoliskoncevicius and @zkamvar (issues #16 and #24)
 - **after an error `docopt()` shows only the usage, on stderr**, and not the whole help text on stdout. `--help` still shows
 the help text on stdout
+- added a vignette that introduces docopt: `vignette("docopt")`
 - improved the documentation: how to write and try a docopt string, thanks to @dselivanov (issue #38), and `--version`
 instead of `-v`
 - errors have the class `docopt_usage_error` or `docopt_syntax_error`, and the warning `docopt_syntax_warning`

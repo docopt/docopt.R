@@ -14,7 +14,7 @@
 R package `docopt` is an implementation of [docopt](http://docopt.org) in the R programming language.
 See my presentation on the [useR! 2014](http://www.slideshare.net/EdwindeJonge1/docopt-user2014) for more details.
 
-For more information see [docopt.org](http://docopt.org)
+For a short introduction in R see `vignette("docopt")`. For more information see [docopt.org](http://docopt.org)
 
 
 ## Installation

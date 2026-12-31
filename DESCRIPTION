@@ -13,7 +13,10 @@ URL: https://github.com/docopt/docopt.R
 BugReports: https://github.com/docopt/docopt.R/issues
 Imports: methods, utils
 Suggests:
+    knitr,
+    rmarkdown,
     testthat
+VignetteBuilder: knitr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2
