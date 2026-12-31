@@ -8,3 +8,4 @@ revdep
 ^\.httr-oauth$
 README.md
 ^\.github$
+^plan\.md$

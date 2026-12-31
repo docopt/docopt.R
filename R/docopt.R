@@ -88,27 +88,40 @@ docopt <- function( doc, args=commandArgs(TRUE), name=NULL, help=TRUE, version=N
     return(dict)
   }
   help(doc)
-  if (length(m$left) == 0){
-    stop("Missing argument(s)", call. = FALSE)
-  }
-  
-  m_args <- lapply(m$left, function(o){
-    if (!is.null(o$short)){
-      return(o$short)
-    }
-    if (!is.null(o$long)){
-      return(o$long)
-    }
-    ""
-  })
-  
-  m_args <- paste(sQuote(m_args), collapse=", ")
-  
-  stop("Unknown arguments: ",m_args, call. = FALSE)
-  # stop(doc, call. = FALSE)
-  #stop(paste("\n",usage, collapse="\n  "), call. = FALSE)
+  stop(unmatched_message(m, args, pot_options$options), call. = FALSE)
 }
-         
+
+# describes why the arguments do not match the usage
+unmatched_message <- function(m, args, known_options){
+  if (length(args) == 0){
+    return("Missing argument(s)")
+  }
+
+  if (m$matched){
+    # everything in the usage is found, so these are too many
+    return(paste0("Unknown arguments: ", quote_args(m$left)))
+  }
+
+  known <- lapply(known_options, function(o) o$name())
+  unknown <- Filter(function(a){
+    inherits(a, "Option") && !(a$name() %in% known)
+  }, args)
+
+  if (length(unknown)){
+    return(paste0("Unknown arguments: ", quote_args(unknown)))
+  }
+  # one of the arguments is wrong or missing, but it is not known which one
+  paste0("Arguments do not match the usage: ", quote_args(args))
+}
+
+# options have a name, positional arguments only have a value
+quote_args <- function(args){
+  labels <- vapply(args, function(a){
+    as.character(if (inherits(a, "Option")) a$name() else a$value)
+  }, "")
+  paste(sQuote(labels), collapse = ", ")
+}
+
 # print help
 help <- function(doc){
   cat(doc, "\n")
@@ -193,6 +206,6 @@ fix_quoted_options <- function(x){
 
 #' @export
 print.docopt <- function(x, ...) {
-    print(str(x, give.attr=FALSE))           # convenient shortcut
-    invisible(x) 
+  str(x, give.attr = FALSE)
+  invisible(x)
 }

@@ -77,11 +77,3 @@ str_match <- function(string, pattern){
   is.na(m) <- nchar(m) == 0
   m
 }
-
-text = c("hallo", "test", "baadd")
-pattern = "(\\w)\\1(.)"
-# 
-#str_extract(text = text, pattern = pattern)
-# strextract_all(text = text, pattern = pattern)
-string <- text
-str_match(string, pattern)

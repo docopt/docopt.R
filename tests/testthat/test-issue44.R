@@ -39,6 +39,9 @@ Options:
   --drifting    Drifting mine. 
 "
 
-expect_error(
-  d <- docopt(doc)
-)
+test_that("the help text is not cut off (#44)", {
+  out <- capture.output(
+    expect_error(docopt(doc, ""), "Missing argument")
+  )
+  expect_match(out, "--drifting    Drifting mine", fixed = TRUE, all = FALSE)
+})

@@ -9,7 +9,7 @@ parse_shorts <- function(tokens, optionlist){
                }
                , optionlist$options)
     if (length(simular) > 1){
-      tokens$error(r, "is specified ambiguously ", length(simular), " times")
+      tokens$error(r, " is specified ambiguously ", length(simular), " times")
     }
     
     if (length(simular) < 1){
@@ -26,7 +26,7 @@ parse_shorts <- function(tokens, optionlist){
       if (simular$argcount != 0){ 
         if (left == ""){
           if (tokens$current() %in% c("", "--"))
-            tokens$error(o$short, "requires argument")
+            tokens$error(o$short, " requires argument")
           value <- tokens$move()
         } else {
           value <- left
@@ -68,7 +68,7 @@ parse_long <- function(tokens, optionlist){
       identical(o$long, raw)
     }, simular)
     if (length(simular) != 1){
-      tokens$error(raw, " is specified ambigously")
+      tokens$error(raw, " is specified ambiguously")
     }
   }
   #     if simular.length < 1
